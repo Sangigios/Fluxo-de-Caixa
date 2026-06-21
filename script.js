@@ -74,6 +74,7 @@ let URL_DO_SCRIPT = "";
             .finally(() => { btn.disabled = false; });
         });
 
+        // LER DADOS (ATUALIZADA: ORDENANDO DA DATA MAIS RECENTE PARA A MAIS ANTIGA)
         function carregarDados() {
             if (!URL_DO_SCRIPT) return;
             const tableBody = document.getElementById('tabelaDados');
@@ -84,10 +85,15 @@ let URL_DO_SCRIPT = "";
             .then(dados => {
                 tableBody.innerHTML = ""; 
                 if (!dados || dados.length === 0 || dados.erro) {
-                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">Nenhum lançamento encontrado.</td></tr>`;
+                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">Nenhum lançamento encontrado nesta planilha.</td></tr>`;
                     proximaLinhaPlanilha = 2; return;
                 }
+                
+                // Guardamos a próxima linha antes de inverter a lista, para o formulário saber onde salvar no Sheets
                 proximaLinhaPlanilha = dados.length + 2;
+
+                // ✨ A MÁGICA ACONTECE AQUI: Inverte o array para mostrar o mais recente primeiro no topo
+                dados.reverse();
 
                 dados.forEach(item => {
                     const linha = document.createElement('tr');
