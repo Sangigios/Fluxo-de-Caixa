@@ -1,0 +1,50 @@
+ body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .container { display: flex; gap: 30px; max-width: 1300px; width: 100%; }
+        .box { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; }
+        h2 { margin-top: 0; color: #333; text-align: center; }
+        
+        /* Barra de Configuração do Topo */
+        .config-bar { background-color: #333; color: white; padding: 15px; width: 100%; max-width: 1250px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; gap: 12px; align-items: center; box-sizing: border-box; }
+        .config-bar label { font-weight: bold; font-size: 14px; white-space: nowrap; }
+        .config-bar input { flex: 1; padding: 8px; border: none; border-radius: 4px; font-size: 13px; }
+        .config-bar button { background-color: #0078d4; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; white-space: nowrap; }
+        .config-bar button:hover { background-color: #005a9e; }
+        .btn-ajuda { background-color: #555 !important; }
+        .btn-ajuda:hover { background-color: #777 !important; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #666; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+        button { padding: 10px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: bold; }
+        .btn-salvar { background-color: #107c41; color: white; width: 100%; }
+        .btn-salvar:hover { background-color: #0b592e; }
+        .btn-cancelar { background-color: #888; color: white; width: 100%; margin-top: 10px; display: none; }
+        
+        .botoes-topo { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn-listar { background-color: #0078d4; color: white; flex: 1; }
+        .btn-pdf { background-color: #444; color: white; flex: 1; }
+        .btn-pdf:hover { background-color: #222; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .mensagem { text-align: center; margin-top: 15px; font-weight: bold; }
+        
+        .cor-entrada { color: #2e7d32; font-weight: bold; }
+        .cor-saida { color: #c62828; font-weight: bold; }
+        .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; color: white; font-weight: bold; }
+        .badge-entrada { background-color: #2e7d32; }
+        .badge-saida { background-color: #c62828; }
+        
+        .btn-acao { padding: 4px 8px; font-size: 12px; margin-right: 5px; border-radius: 3px; font-weight: normal; }
+        .btn-edit { background-color: #ffb300; color: black; }
+        .btn-del { background-color: #e53935; color: white; }
+        .pdf-titulo { display: none; text-align: center; margin-bottom: 20px; }
+
+        /* Estilos da Janela Modal de Ajuda */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow-y: auto; }
+        .modal-content { background-color: white; margin: 40px auto; padding: 30px; border-radius: 8px; max-width: 800px; width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: black; }
+        pre { background-color: #f1f1f1; padding: 15px; border-left: 4px solid #107c41; overflow-x: auto; font-family: Consolas, Monaco, monospace; font-size: 13px; border-radius: 4px; }
+        ol li { margin-bottom: 10px; line-height: 1.5; }
