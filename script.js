@@ -3,7 +3,6 @@ let URL_DO_SCRIPT = "";
 
         document.getElementById('data').valueAsDate = new Date();
 
-        // FUNÇÕES DO MODAL (JANELA DE AJUDA)
         function abrirModal() { document.getElementById('modalAjuda').style.display = "block"; }
         function fecharModal() { document.getElementById('modalAjuda').style.display = "none"; }
         window.onclick = function(event) {
@@ -11,7 +10,6 @@ let URL_DO_SCRIPT = "";
             if (event.target == modal) { modal.style.display = "none"; }
         }
 
-        // SALVAR A CONFIGURAÇÃO DO USUÁRIO
         function salvarConfiguracao() {
             const inputUrl = document.getElementById('scriptUrlInput').value.trim();
             if (!inputUrl || !inputUrl.startsWith("https://script.google.com")) {
@@ -20,11 +18,10 @@ let URL_DO_SCRIPT = "";
             }
             localStorage.setItem("url_google_script", inputUrl);
             URL_DO_SCRIPT = inputUrl;
-            alert("Planilha conectada com sucesso! Carregando dados...");
+            alert("Planilha conectada com sucesso!");
             carregarDados();
         }
 
-        // VERIFICAR LINK SALVO
         function verificarLinkSalvo() {
             const linkSalvo = localStorage.getItem("url_google_script");
             if (linkSalvo) {
@@ -34,14 +31,9 @@ let URL_DO_SCRIPT = "";
             }
         }
 
-        // ENVIAR DADOS
         document.getElementById('formFluxo').addEventListener('submit', function(evento) {
             evento.preventDefault(); 
-            
-            if (!URL_DO_SCRIPT) {
-                alert("Erro: Você precisa conectar a sua planilha no topo da página primeiro!");
-                return;
-            }
+            if (!URL_DO_SCRIPT) { alert("Conecte a sua planilha primeiro!"); return; }
 
             const btn = document.getElementById('btnEnviar');
             const statusMsg = document.getElementById('statusMsg');
@@ -53,7 +45,6 @@ let URL_DO_SCRIPT = "";
             const valorPuro = parseFloat(document.getElementById('valor').value) || 0;
             const valorFormatadoParaOSheets = valorPuro.toString().replace('.', ',');
             const tipoSelecionado = document.getElementById('tipo').value;
-
             const dataInput = document.getElementById('data').value;
             const dataFormatada = dataInput.split('-').reverse().join('/');
 
@@ -67,42 +58,24 @@ let URL_DO_SCRIPT = "";
                 dadosFormulario.append('acao', 'editar');
                 dadosFormulario.append('linha', linhaEditando);
             } else {
-                let formulaSaldo = "";
-                if (proximaLinhaPlanilha === 2) {
-                    formulaSaldo = `=IF(E2="Entrada"; C2; -C2)`;
-                } else {
-                    let linhaAnterior = proximaLinhaPlanilha - 1;
-                    formulaSaldo = `=IF(E${proximaLinhaPlanilha}="Entrada"; D${linhaAnterior}+C${proximaLinhaPlanilha}; D${linhaAnterior}-C${proximaLinhaPlanilha})`;
-                }
+                let formulaSaldo = proximaLinhaPlanilha === 2 ? `=IF(E2="Entrada"; C2; -C2)` : `=IF(E${proximaLinhaPlanilha}="Entrada"; D${proximaLinhaPlanilha-1}+C${proximaLinhaPlanilha}; D${proximaLinhaPlanilha-1}-C${proximaLinhaPlanilha})`;
                 dadosFormulario.append('acao', 'salvar');
                 dadosFormulario.append('saldo', formulaSaldo);
             }
 
-            fetch(URL_DO_SCRIPT, {
-                method: 'POST',
-                body: dadosFormulario,
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-            })
+            fetch(URL_DO_SCRIPT, { method: 'POST', body: dadosFormulario, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
             .then(() => {
                 statusMsg.style.color = "green";
-                statusMsg.innerText = linhaEditando ? "Alterado com sucesso!" : "Salvo com sucesso!";
+                statusMsg.innerText = linhaEditando ? "Alterado!" : "Salvo!";
                 cancelarEdicao();
                 carregarDados(); 
             })
-            .catch(erro => {
-                statusMsg.style.color = "red";
-                statusMsg.innerText = "Erro no processo.";
-                console.error(erro);
-            })
-            .finally(() => {
-                btn.disabled = false;
-            });
+            .catch(() => { statusMsg.style.color = "red"; statusMsg.innerText = "Erro."; })
+            .finally(() => { btn.disabled = false; });
         });
 
-        // LER DADOS
         function carregarDados() {
             if (!URL_DO_SCRIPT) return;
-
             const tableBody = document.getElementById('tabelaDados');
             tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">Carregando extrato...</td></tr>`;
 
@@ -110,66 +83,45 @@ let URL_DO_SCRIPT = "";
             .then(resposta => resposta.json())
             .then(dados => {
                 tableBody.innerHTML = ""; 
-
                 if (!dados || dados.length === 0 || dados.erro) {
-                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">Nenhum lançamento encontrado nesta planilha.</td></tr>`;
-                    proximaLinhaPlanilha = 2; 
-                    return;
+                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center;">Nenhum lançamento encontrado.</td></tr>`;
+                    proximaLinhaPlanilha = 2; return;
                 }
-
                 proximaLinhaPlanilha = dados.length + 2;
 
                 dados.forEach(item => {
                     const linha = document.createElement('tr');
                     const limpar = (v) => v ? v.toString().replace("R$", "").trim() : "0,00";
-                    
                     const ehEntrada = item.tipo === "Entrada";
-                    const classeCorValor = ehEntrada ? "cor-entrada" : "cor-saida";
-                    const sinal = ehEntrada ? "+" : "-";
-                    const classeBadge = ehEntrada ? "badge-entrada" : "badge-saida";
-
-                    const saldoTexto = limpar(item.saldo);
-                    const saldoNumero = parseFloat(saldoTexto.replace(/\./g, '').replace(',', '.')) || 0;
-                    const colSaldo = saldoNumero < 0 ? "#c62828" : "#1565c0";
-
-                    const dataInvertida = item.data.split('/').reverse().join('-');
-                    const valorNumerico = item.valor.replace(',', '.');
+                    const corSaldo = (parseFloat(limpar(item.saldo).replace(/\./g, '').replace(',', '.')) || 0) < 0 ? "#c62828" : "#1565c0";
 
                     linha.innerHTML = `
                         <td>${item.data || ''}</td>
-                        <td><span class="badge ${classeBadge}">${item.tipo}</span></td>
+                        <td><span class="badge ${ehEntrada ? 'badge-entrada' : 'badge-saida'}">${item.tipo}</span></td>
                         <td>${item.descricao || ''}</td>
-                        <td class="${classeCorValor}">${sinal} R$ ${limpar(item.valor)}</td>
-                        <td style="font-weight: bold; color: ${colSaldo};">R$ ${saldoTexto}</td>
+                        <td class="${ehEntrada ? 'cor-entrada' : 'cor-saida'}">${ehEntrada ? '+' : '-'} R$ ${limpar(item.valor)}</td>
+                        <td style="font-weight: bold; color: ${corSaldo};">R$ ${limpar(item.saldo)}</td>
                         <td class="coluna-acao">
-                            <button class="btn-acao btn-edit" onclick="prepararEdicao('${item.linha}', '${dataInvertida}', '${item.tipo}', '${item.descricao}', '${valorNumerico}')">✏️</button>
+                            <button class="btn-acao btn-edit" onclick="prepararEdicao('${item.linha}', '${item.data.split('/').reverse().join('-')}', '${item.tipo}', '${item.descricao}', '${item.valor.replace(',', '.')}')">✏️</button>
                             <button class="btn-acao btn-del" onclick="excluirLinha('${item.linha}')">🗑️</button>
                         </td>
                     `;
                     tableBody.appendChild(linha);
                 });
             })
-            .catch(erro => {
-                tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: red;">Erro ao acessar a planilha. Verifique as permissões ou a URL.</td></tr>`;
-                console.error(erro);
-            });
+            .catch(() => { tableBody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: red;">Erro ao carregar dados.</td></tr>`; });
         }
 
-        // EXCLUIR
         function excluirLinha(numeroLinha) {
             if (!URL_DO_SCRIPT) return;
-            if (confirm("Tem certeza que deseja excluir este lançamento?")) {
+            if (confirm("Deseja excluir este lançamento?")) {
                 const dadosFormulario = new URLSearchParams();
                 dadosFormulario.append('acao', 'excluir');
                 dadosFormulario.append('linha', numeroLinha);
-
-                fetch(URL_DO_SCRIPT, { method: 'POST', body: dadosFormulario, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })
-                .then(() => carregarDados())
-                .catch(erro => console.error("Erro ao excluir:", erro));
+                fetch(URL_DO_SCRIPT, { method: 'POST', body: dadosFormulario, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(() => carregarDados());
             }
         }
 
-        // PREPARAR EDIÇÃO
         function prepararEdicao(linha, data, tipo, descricao, valor) {
             document.getElementById('tituloForm').innerText = "✏️ Editar Lançamento";
             document.getElementById('linhaEditando').value = linha;
@@ -177,11 +129,10 @@ let URL_DO_SCRIPT = "";
             document.getElementById('tipo').value = tipo;
             document.getElementById('descricao').value = descricao;
             document.getElementById('valor').value = valor;
-            document.getElementById('btnEnviar').innerText = "Atualizar Lançamento";
+            document.getElementById('btnEnviar').innerText = "Atualizar";
             document.getElementById('btnCancelar').style.display = "block";
         }
 
-        // CANCELAR EDIÇÃO
         function cancelarEdicao() {
             document.getElementById('tituloForm').innerText = "Novo Lançamento";
             document.getElementById('linhaEditando').value = "";
@@ -189,10 +140,8 @@ let URL_DO_SCRIPT = "";
             document.getElementById('data').valueAsDate = new Date();
             document.getElementById('btnEnviar').innerText = "Salvar no Caixa";
             document.getElementById('btnCancelar').style.display = "none";
-            document.getElementById('statusMsg').innerText = "";
         }
 
-        // EXPORTAR PDF
         function gerarPDF() {
             const elementoAreaPdf = document.getElementById('areaExtrato');
             const botoes = document.getElementById('botoesControle');
@@ -201,24 +150,12 @@ let URL_DO_SCRIPT = "";
             const barraConfig = document.getElementById('barraConfig');
 
             document.getElementById('pdfDataGeracao').innerText = new Date().toLocaleString('pt-BR');
-
-            barraConfig.style.display = "none";
-            botoes.style.display = "none";
-            tituloPdf.style.display = "block";
+            barraConfig.style.display = "none"; botoes.style.display = "none"; tituloPdf.style.display = "block";
             colunasAcao.forEach(col => col.style.display = "none");
 
-            const configuracoes = {
-                margin:       15,
-                filename:     'Extrato_Fluxo_de_Caixa.pdf',
-                image:        { type: 'jpeg', quality: 0.98 },
-                html2canvas:  { scale: 2 },
-                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
-            };
-
+            const configuracoes = { margin: 10, filename: 'Fluxo_de_Caixa.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
             html2pdf().set(configuracoes).from(elementoAreaPdf).save().then(() => {
-                barraConfig.style.display = "flex";
-                botoes.style.display = "flex";
-                tituloPdf.style.display = "none";
+                barraConfig.style.display = "flex"; botoes.style.display = "flex"; tituloPdf.style.display = "none";
                 colunasAcao.forEach(col => col.style.display = "table-cell");
             });
         }

@@ -1,17 +1,18 @@
- body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-        .container { display: flex; gap: 30px; max-width: 1300px; width: 100%; }
-        .box { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; }
+  /* --- ESTILOS GERAIS --- */
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; display: flex; flex-direction: column; align-items: center; margin: 0; }
+        .container { display: flex; gap: 20px; max-width: 1300px; width: 100%; box-sizing: border-box; }
+        .box { background-color: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); flex: 1; box-sizing: border-box; }
         h2 { margin-top: 0; color: #333; text-align: center; }
         
         /* Barra de Configuração do Topo */
-        .config-bar { background-color: #333; color: white; padding: 15px; width: 100%; max-width: 1250px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; gap: 12px; align-items: center; box-sizing: border-box; }
+        .config-bar { background-color: #333; color: white; padding: 15px; width: 100%; max-width: 1300px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; gap: 12px; align-items: center; box-sizing: border-box; flex-wrap: wrap; }
         .config-bar label { font-weight: bold; font-size: 14px; white-space: nowrap; }
-        .config-bar input { flex: 1; padding: 8px; border: none; border-radius: 4px; font-size: 13px; }
+        .config-bar input { flex: 1; min-width: 200px; padding: 8px; border: none; border-radius: 4px; font-size: 13px; }
         .config-bar button { background-color: #0078d4; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; white-space: nowrap; }
         .config-bar button:hover { background-color: #005a9e; }
         .btn-ajuda { background-color: #555 !important; }
-        .btn-ajuda:hover { background-color: #777 !important; }
 
+        /* Formulário */
         .form-group { margin-bottom: 15px; }
         label { display: block; margin-bottom: 5px; color: #666; }
         input, select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
@@ -20,31 +21,65 @@
         .btn-salvar:hover { background-color: #0b592e; }
         .btn-cancelar { background-color: #888; color: white; width: 100%; margin-top: 10px; display: none; }
         
+        /* Botões de Ação do Extrato */
         .botoes-topo { display: flex; gap: 10px; margin-bottom: 15px; }
         .btn-listar { background-color: #0078d4; color: white; flex: 1; }
         .btn-pdf { background-color: #444; color: white; flex: 1; }
-        .btn-pdf:hover { background-color: #222; }
         
+        /* Estrutura da Tabela */
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
         th { background-color: #f2f2f2; }
         .mensagem { text-align: center; margin-top: 15px; font-weight: bold; }
         
+        /* Cores e Badges */
         .cor-entrada { color: #2e7d32; font-weight: bold; }
         .cor-saida { color: #c62828; font-weight: bold; }
         .badge { padding: 3px 8px; border-radius: 12px; font-size: 12px; color: white; font-weight: bold; }
         .badge-entrada { background-color: #2e7d32; }
         .badge-saida { background-color: #c62828; }
         
-        .btn-acao { padding: 4px 8px; font-size: 12px; margin-right: 5px; border-radius: 3px; font-weight: normal; }
+        .btn-acao { padding: 6px 10px; font-size: 14px; margin-right: 5px; border-radius: 4px; font-weight: normal; }
         .btn-edit { background-color: #ffb300; color: black; }
         .btn-del { background-color: #e53935; color: white; }
         .pdf-titulo { display: none; text-align: center; margin-bottom: 20px; }
 
-        /* Estilos da Janela Modal de Ajuda */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow-y: auto; }
-        .modal-content { background-color: white; margin: 40px auto; padding: 30px; border-radius: 8px; max-width: 800px; width: 90%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        /* Modais */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow-y: auto; padding: 10px; box-sizing: border-box; }
+        .modal-content { background-color: white; margin: 20px auto; padding: 20px; border-radius: 8px; max-width: 800px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.2); box-sizing: border-box; }
         .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
-        .close:hover { color: black; }
-        pre { background-color: #f1f1f1; padding: 15px; border-left: 4px solid #107c41; overflow-x: auto; font-family: Consolas, Monaco, monospace; font-size: 13px; border-radius: 4px; }
-        ol li { margin-bottom: 10px; line-height: 1.5; }
+        pre { background-color: #f1f1f1; padding: 15px; border-left: 4px solid #107c41; overflow-x: auto; font-size: 12px; border-radius: 4px; }
+
+        /* 📱 --- ADICIONADO: REGRAS ESPECÍFICAS PARA TELEMÓVEL (MÁXIMO 768px) --- */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            
+            .config-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+            .config-bar button { width: 100%; }
+            
+            .container { flex-direction: column; gap: 15px; }
+            .box { padding: 15px; }
+
+            /* ✨ Aqui acontece a mágica: Transformamos a tabela em blocos (Cards) */
+            table, thead, tbody, th, td, tr { display: block; }
+            
+            /* Esconde o cabeçalho original da tabela no telemóvel */
+            thead tr { position: absolute; top: -9999px; left: -9999px; }
+            
+            tr { background: #fff; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 12px; padding: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+            
+            td { border: none; border-bottom: 1px solid #eee; position: relative; padding-left: 45%; text-align: right; min-height: 22px; }
+            td:last-child { border-bottom: none; }
+            
+            /* Injeta o nome da coluna simulando um cabeçalho no lado esquerdo do card */
+            td:nth-of-type(1):before { content: "Data:"; }
+            td:nth-of-type(2):before { content: "Tipo:"; }
+            td:nth-of-type(3):before { content: "Descrição:"; }
+            td:nth-of-type(4):before { content: "Valor:"; }
+            td:nth-of-type(5):before { content: "Saldo:"; }
+            td:nth-of-type(6):before { content: "Ações:"; }
+            
+            td:before { position: absolute; left: 10px; width: 40%; text-align: left; font-weight: bold; color: #555; }
+            
+            .btn-acao { margin: 2px; padding: 8px 16px; font-size: 16px; } /* Botões maiores para o toque */
+        }

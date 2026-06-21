@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fluxo de Caixa Multi-Planilha Completo</title>
+    <title>Fluxo de Caixa Responsivo</title>
     <link rel="stylesheet" href="style.css">
 
-	<link rel="icon" type="image/png" href="frenteDeCaixa.png">
-    	<link rel="apple-touch-icon" href="frenteDeCaixa.png">
+    <link rel="icon" type="image/png" href="frenteDeCaixa.png">
+    <link rel="apple-touch-icon" href="frenteDeCaixa.png">
     
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
@@ -16,9 +16,9 @@
 
     <div class="config-bar" id="barraConfig">
         <label for="scriptUrlInput">🔗 URL do seu Google Script:</label>
-        <input type="text" id="scriptUrlInput" placeholder="Cole aqui o URL gerado na implantação da sua planilha do Google">
+        <input type="text" id="scriptUrlInput" placeholder="Cole aqui o URL gerado na implantação">
         <button onclick="salvarConfiguracao()">Conectar Planilha</button>
-        <button class="btn-ajuda" onclick="abrirModal()">ℹ️ Como Configurar Minha Planilha</button>
+        <button class="btn-ajuda" onclick="abrirModal()">ℹ️ Como Configurar</button>
     </div>
 
     <div class="container">
@@ -90,92 +90,8 @@
         <div class="modal-content">
             <span class="close" onclick="fecharModal()">&times;</span>
             <h2 style="text-align: left; border-bottom: 2px solid #ddd; padding-bottom: 10px;">Como Criar Seu Próprio Fluxo de Caixa</h2>
-            
-            <p>Para usar este aplicativo de forma privada, você precisa criar uma planilha no seu Google Drive e configurá-la seguindo os passos abaixo:</p>
-            
-            <ol>
-                <li>Crie uma nova planilha no seu <strong>Google Sheets</strong>.</li>
-                <li>Na primeira linha (Linha 1), defina exatamente os seguintes cabeçalhos nas colunas A, B, C, D e E:
-                    <br><code>A1: Data</code> | <code>B1: Descrição</code> | <code>C1: Valor</code> | <code>D1: Saldo</code> | <code>E1: Tipo</code>
-                </li>
-                <li>No menu superior da planilha, clique em <strong>Extensões</strong> e depois em <strong>Apps Script</strong>.</li>
-                <li>Apague todo o código que aparecer lá e cole o seguinte código abaixo:</li>
-            </ol>
-
-            <pre><code>function doPost(e) {
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheets()[0];
-    var acao = e.parameter.acao || "salvar";
-    var linha = parseInt(e.parameter.linha);
-    var data = e.parameter.data;
-    var descricao = e.parameter.descricao;
-    var valor = e.parameter.valor;
-    var formulaSaldo = e.parameter.saldo;
-    var tipo = e.parameter.tipo;
-
-    if (acao === "excluir" && linha && linha > 1) {
-      sheet.deleteRow(linha);
-      var ultimaLinha = sheet.getLastRow();
-      for (var i = linha; i <= ultimaLinha; i++) {
-        if (i === 2) {
-          sheet.getRange(i, 4).setFormula(`=IF(E2="Entrada"; C2; -C2)`);
-        } else {
-          sheet.getRange(i, 4).setFormula(`=IF(E\${i}="Entrada"; D\${i-1}+C\${i}; D\${i-1}-C\${i})`);
-        }
-      }
-      return ContentService.createTextOutput(JSON.stringify({"status": "sucesso"})).setMimeType(ContentService.MimeType.JSON);
-    }
-    
-    if (acao === "editar" && linha && linha > 1) {
-      sheet.getRange(linha, 1).setValue(data);
-      sheet.getRange(linha, 2).setValue(descricao);
-      sheet.getRange(linha, 3).setValue(valor);
-      sheet.getRange(linha, 5).setValue(tipo);
-      return ContentService.createTextOutput(JSON.stringify({"status": "sucesso"})).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    if (data || descricao || valor) {
-      sheet.appendRow([data, descricao, valor, formulaSaldo, tipo]);
-    }
-    return ContentService.createTextOutput(JSON.stringify({"status": "sucesso"})).setMimeType(ContentService.MimeType.JSON);
-  } catch(erro) {
-    return ContentService.createTextOutput(JSON.stringify({"status": "erro", "mensagem": erro.toString()})).setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet() {
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheets()[0];
-    var dados = sheet.getDataRange().getDisplayValues(); 
-    var resultado = [];
-    for (var i = 1; i < dados.length; i++) {
-      if (dados[i][0] || dados[i][1]) { 
-        resultado.push({ linha: i + 1, data: dados[i][0], descricao: dados[i][1], valor: dados[i][2], saldo: dados[i][3], tipo: dados[i][4] });
-      }
-    }
-    return ContentService.createTextOutput(JSON.stringify(resultado)).setMimeType(ContentService.MimeType.JSON);
-  } catch(erro) {
-    return ContentService.createTextOutput(JSON.stringify({"erro": erro.toString()})).setMimeType(ContentService.MimeType.JSON);
-  }
-}</code></pre>
-
-            <ol start="5">
-                <li>Clique no botão de disquete para <strong>Salvar</strong> o projeto do script.</li>
-                <li>Clique no botão azul <strong>Implantar</strong> (no canto superior direito) e selecione <strong>Nova implantação</strong>.</li>
-                <li>Clique na engrenagem de configurações ao lado de "Selecionar tipo" e escolha <strong>Aplicativo da Web</strong>.</li>
-                <li>Configure os campos exatamente assim:
-                    <ul>
-                        <li><strong>Executar como:</strong> Escolha <u>"Eu (seu e-mail)"</u></li>
-                        <li><strong>Quem tem acesso:</strong> Mude obrigatoriamente para <u>"Qualquer pessoa"</u></li>
-                    </ul>
-                </li>
-                <li>Clique no botão <strong>Implantar</strong>. O Google pedirá para autorizar o acesso; clique em "Verificar permissões", selecione sua conta e conceda as permissões necessárias (pode clicar em Avançado -> Acessar se aparecer um alerta).</li>
-                <li>Copie a <strong>URL do aplicativo da Web</strong> gerada no final, cole na barra preta do topo deste site e clique em <strong>Conectar Planilha</strong>!</li>
-            </ol>
-            
-            <button style="background-color: #333; color: white; width: 100%; margin-top: 15px;" onclick="fecharModal()">Entendi, Fechar Instruções</button>
+            <p>Para usar este aplicativo de forma privada, crie uma planilha no seu Google Sheets com os cabeçalhos <code>Data</code>, <code>Descrição</code>, <code>Valor</code>, <code>Saldo</code>, <code>Tipo</code> e configure o Apps Script correspondente.</p>
+            <button style="background-color: #333; color: white; width: 100%; margin-top: 15px;" onclick="fecharModal()">Fechar Instruções</button>
         </div>
     </div>
 
